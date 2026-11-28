@@ -100,7 +100,7 @@ $result = $careers->apply('mountain-guide-lofoten', [
 - Send the standard fields `$job['form']['fields']` asks for, and `answers` keyed by question id. Choice answers are option ids; yes or no answers are `'yes'` or `'no'`.
 - `privacyAccepted` must be `true` and `privacyVersion` the version the candidate read. If the notice changed since, the call fails with a request to reload.
 - Files are PDF or Word documents up to 10 MB. `new Upload($name, $contents, $type)` works for files you already hold in memory.
-- A second application to the same job from the same email updates the first, and answers `'updated' => true`.
+- A second application to the same job from the same email keeps the first unchanged, and answers `'updated' => true`. The confirmation email points the person to the candidate portal to add documents.
 
 ## Candidate portal
 
@@ -167,9 +167,12 @@ Failed calls throw `BifrostOrbit\Careers\Exception\CareersException`, or one of 
 | `NotFoundException` | No such job, or it is closed, scheduled or unpublished (404) |
 | `AuthException` | No key, or a key that is wrong, revoked or expired (401) |
 | `SignedOutException` | The candidate's portal session is missing or has expired (401) |
+| `SubscriptionInactiveException` | The organisation's Careers Orbit trial or plan has ended, so the career site is paused. Not retried. (402) |
 | `RateLimitException` | Too many requests. `retryAfter` is the number of seconds to wait. (429) |
 | `UnavailableException` | Careers Orbit could not be reached, did not answer in time, or failed on its side, after every retry |
 | `CareersException` | Anything else, such as a missing field (`422 invalid`) or a website not on the allowed list (403) |
+
+When your organisation's Careers Orbit trial or plan has ended, the career site is paused: every call throws `SubscriptionInactiveException` (status `402`, `errorCode` `subscription_inactive`) straight away, without retrying, whatever code the API sends. Catch it and show your own calm "temporarily unavailable" page, with a `503` status so search engines come back later. Nothing is deleted, and jobs and applications come back as soon as an owner chooses a plan.
 
 ## Tests
 

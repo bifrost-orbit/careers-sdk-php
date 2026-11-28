@@ -8,6 +8,7 @@ use BifrostOrbit\Careers\Exception\AuthException;
 use BifrostOrbit\Careers\Exception\CareersException;
 use BifrostOrbit\Careers\Exception\NotFoundException;
 use BifrostOrbit\Careers\Exception\RateLimitException;
+use BifrostOrbit\Careers\Exception\SubscriptionInactiveException;
 use BifrostOrbit\Careers\Exception\UnavailableException;
 use BifrostOrbit\Careers\Http\CurlTransport;
 use BifrostOrbit\Careers\Http\HttpRequest;
@@ -25,7 +26,7 @@ use Psr\Http\Message\StreamFactoryInterface;
  */
 final class Connection
 {
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.2.0';
     public const DEFAULT_API_URL = 'https://api.bifrostorbit.com/careers/v1';
 
     private const RETRY_DELAYS_MS = [250, 750, 2000];
@@ -128,6 +129,9 @@ final class Connection
             }
             if ($response->status === 404) {
                 throw new NotFoundException($message, $code ?? 'not_found');
+            }
+            if ($response->status === 402) {
+                throw new SubscriptionInactiveException();
             }
             if ($response->status === 429) {
                 $retryAfter = (int) ($response->header('retry-after') ?? 0);

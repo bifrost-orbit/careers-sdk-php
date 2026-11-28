@@ -198,7 +198,7 @@ final class Client
     }
 
     /**
-     * Sends an application. A second application to the same job from the same email updates the first.
+     * Sends an application. A second application to the same job from the same email keeps the first unchanged and answers `'updated' => true`.
      *
      * @param Application $application
      * @param array{cv?: Upload|null, questions?: array<string, Upload>} $files The CV, and a file for each file question by question id
